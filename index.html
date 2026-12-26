@@ -362,14 +362,48 @@
     background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 700;
   }
   .mult-chip.active { background: var(--key); color: var(--on-key); }
-  .food-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .food-chip {
-    min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--fill);
-    text-align: left; display: grid; gap: 2px; align-content: center; min-width: 0;
+  .food-search { display: grid; gap: 8px; }
+  .search-box { position: relative; display: flex; align-items: center; }
+  .search-icon { position: absolute; left: 13px; top: 50%; margin-top: -9px; width: 18px; height: 18px; color: var(--faint); pointer-events: none; }
+  .search-input {
+    width: 100%; min-height: 48px; padding: 0 48px 0 40px; border-radius: 14px;
+    background: var(--fill); color: var(--text); font-size: 16px; font-weight: 600;
+    border: 1.5px solid transparent; outline: none;
   }
-  .food-chip:active { background: var(--fill-strong); }
-  .fc-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
-  .fc-meta { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .search-input::placeholder { color: var(--faint); font-weight: 500; }
+  .search-input:focus { border-color: var(--key); background: var(--card); }
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+  .search-clear {
+    position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border-radius: 12px;
+    color: var(--quiet); display: grid; place-items: center;
+  }
+  .search-clear[hidden] { display: none; }
+  .search-clear .glyph { width: 16px; height: 16px; stroke-width: 2.2; }
+  .search-hint { font-size: 12.5px; color: var(--quiet); line-height: 1.5; padding: 0 2px; }
+  .search-results { display: grid; gap: 6px; }
+  .search-results:empty { display: none; }
+  .search-row {
+    width: 100%; min-height: 56px; padding: 8px 8px 8px 13px; border-radius: 12px;
+    background: var(--fill); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-align: left;
+  }
+  .search-row:active { background: var(--fill-strong); }
+  .sr-info { min-width: 0; display: grid; gap: 2px; }
+  .sr-name { font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .sr-unit { font-weight: 600; color: var(--quiet); }
+  .sr-meta { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .sr-add {
+    width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+    background: var(--key); color: var(--on-key); display: grid; place-items: center;
+  }
+  .sr-add .glyph { width: 16px; height: 16px; stroke-width: 2.4; }
+  .search-more { font-size: 12px; color: var(--quiet); padding: 0 2px; text-align: center; }
+  .search-more[hidden] { display: none; }
+  .search-empty {
+    font-size: 13px; color: var(--quiet); line-height: 1.5;
+    padding: 10px 12px; border-radius: 12px; background: var(--fill);
+  }
   .custom-toggle {
     min-height: 46px; border-radius: 12px; background: var(--fill); color: var(--text);
     font-size: 13.5px; font-weight: 700;
@@ -570,9 +604,6 @@
     .sheet-backdrop { align-items: center; padding: 20px; }
     .sheet { border-radius: 24px; padding-bottom: 20px; }
   }
-  @media (min-width: 520px) {
-    .food-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
   @media (min-width: 680px) {
     html[data-wide] .two-col { grid-template-columns: 1fr 1fr; align-items: start; }
   }
@@ -594,6 +625,7 @@
     <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></symbol>
     <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.8 12H5M19 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></symbol>
     <symbol id="glyph-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8.2 8.2 0 1 0 9.7 9.7z"/></symbol>
+    <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
     <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
     <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
@@ -743,7 +775,7 @@
         </div>
         <div class="final-kcal"><span class="final-pre">총</span><span id="foodKcalTotal">0</span><span class="final-unit">kcal</span></div>
         <div class="macro-track" role="progressbar" aria-label="단백질 목표 진행률" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="proteinTrack"><div class="macro-fill" id="proteinBar"></div></div>
-        <div class="macro-note" id="foodHint">먹은 음식을 누르면 칼로리·단백질이 자동으로 더해져요. 과일·채소 양은 실제와 다를 수 있어요.</div>
+        <div class="macro-note" id="foodHint">위 검색창에서 음식을 찾아 누르면 칼로리·단백질이 자동으로 더해져요. 과일·채소 양은 실제와 다를 수 있어요.</div>
       </div>
       <div class="meal-tabs" id="mealTabs" role="group" aria-label="끼니 선택"></div>
       <div class="mult-row" id="foodMult" role="group" aria-label="음식 양 배수 선택">
@@ -753,7 +785,16 @@
         <button type="button" class="mult-chip" data-mult="1.5" aria-pressed="false">×1.5</button>
         <button type="button" class="mult-chip" data-mult="2" aria-pressed="false">×2</button>
       </div>
-      <div class="food-grid" id="foodGrid"></div>
+      <div class="food-search" role="search" aria-label="음식 검색">
+        <div class="search-box">
+          <svg class="glyph search-icon" aria-hidden="true"><use href="#glyph-search"></use></svg>
+          <input class="search-input" id="foodSearchInput" type="search" placeholder="음식 이름·초성 검색 (ㄱㅊ)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="음식 검색" aria-controls="foodSearchResults">
+          <button type="button" class="search-clear" id="foodSearchClear" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+        </div>
+        <div class="search-hint" id="foodSearchHint"></div>
+        <div class="search-results" id="foodSearchResults" role="region" aria-label="음식 검색 결과"></div>
+        <div class="search-more" id="foodSearchMore" hidden></div>
+      </div>
       <button type="button" class="custom-toggle" id="customToggle" aria-expanded="false" aria-controls="customForm">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="customToggleText">직접 입력</span>
       </button>
@@ -1037,19 +1078,300 @@
     ]
   };
 
-  const FOOD_PRESETS = [
-    { id: "egg", name: "삶은 계란 1개", kcal: 75, p: 6.3 },
-    { id: "sweetpotato", name: "고구마(작은) 1개", kcal: 120, p: 1.5 },
-    { id: "greekyogurt", name: "하이그릭요거트 80g", kcal: 60, p: 5.6 },
-    { id: "cheese", name: "슬라이스 치즈 1장", kcal: 60, p: 3.5 },
-    { id: "chicken", name: "닭가슴살 100g", kcal: 110, p: 23 },
-    { id: "shake", name: "단백질 쉐이크 1회", kcal: 150, p: 20 },
-    { id: "ricehalf", name: "밥 반 공기", kcal: 150, p: 3 },
-    { id: "rice", name: "밥 한 공기", kcal: 300, p: 6 },
-    { id: "triangle", name: "삼각김밥 1개", kcal: 185, p: 4 },
-    { id: "dumpling", name: "만두 3개", kcal: 170, p: 6 },
-    { id: "apple", name: "사과 반 개", kcal: 50, p: 0.3 },
-    { id: "tomato", name: "방울토마토/채소", kcal: 35, p: 1 }
+  const FOOD_DB = [
+    // 밥·죽·곡류
+    ["흰쌀밥", "1공기(210g)", 300, 6, "밥·죽·곡류"],
+    ["현미밥", "1공기(210g)", 290, 6.5, "밥·죽·곡류"],
+    ["잡곡밥", "1공기(210g)", 290, 7, "밥·죽·곡류"],
+    ["밥 반 공기", "반공기(105g)", 150, 3, "밥·죽·곡류"],
+    ["볶음밥", "1인분(350g)", 520, 15, "밥·죽·곡류"],
+    ["비빔밥", "1인분(450g)", 560, 20, "밥·죽·곡류"],
+    ["김치볶음밥", "1인분(350g)", 510, 14, "밥·죽·곡류"],
+    ["오므라이스", "1인분(400g)", 620, 20, "밥·죽·곡류"],
+    ["제육덮밥", "1인분(450g)", 680, 28, "밥·죽·곡류"],
+    ["불고기덮밥", "1인분(450g)", 620, 26, "밥·죽·곡류"],
+    ["연어덮밥", "1인분(450g)", 610, 28, "밥·죽·곡류"],
+    ["회덮밥", "1인분(450g)", 520, 25, "밥·죽·곡류"],
+    ["카레라이스", "1인분(450g)", 600, 16, "밥·죽·곡류"],
+    ["짜장밥", "1인분(450g)", 640, 16, "밥·죽·곡류"],
+    ["짬뽕밥", "1인분(550g)", 560, 24, "밥·죽·곡류"],
+    ["전복죽", "1그릇(400g)", 280, 14, "밥·죽·곡류"],
+    ["야채죽", "1그릇(400g)", 230, 6, "밥·죽·곡류"],
+    ["참치죽", "1그릇(400g)", 320, 16, "밥·죽·곡류"],
+    ["호박죽", "1그릇(400g)", 260, 4, "밥·죽·곡류"],
+    ["누룽지", "1그릇(250g)", 170, 3.5, "밥·죽·곡류"],
+    ["고구마", "1개(150g)", 195, 2, "밥·죽·곡류"],
+    ["군고구마", "1개(150g)", 210, 2.5, "밥·죽·곡류"],
+    ["감자", "1개(150g)", 115, 3, "밥·죽·곡류"],
+    ["옥수수", "1개(200g)", 210, 6, "밥·죽·곡류"],
+    ["미숫가루", "1잔(250ml)", 220, 8, "밥·죽·곡류"],
+    ["오트밀", "1그릇(건조 50g)", 190, 6.5, "밥·죽·곡류"],
+    ["오버나이트 오트밀", "1그릇(300g)", 300, 13, "밥·죽·곡류"],
+    ["시리얼", "1그릇(40g)", 150, 3, "밥·죽·곡류"],
+
+    // 국·찌개·반찬
+    ["김치찌개", "1인분(400g)", 240, 14, "국·찌개·반찬"],
+    ["된장찌개", "1인분(400g)", 180, 11, "국·찌개·반찬"],
+    ["순두부찌개", "1인분(450g)", 230, 15, "국·찌개·반찬"],
+    ["부대찌개", "1인분(450g)", 420, 22, "국·찌개·반찬"],
+    ["청국장", "1인분(400g)", 200, 15, "국·찌개·반찬"],
+    ["미역국", "1그릇(300g)", 110, 6, "국·찌개·반찬"],
+    ["콩나물국", "1그릇(300g)", 60, 5, "국·찌개·반찬"],
+    ["소고기무국", "1그릇(300g)", 130, 10, "국·찌개·반찬"],
+    ["육개장", "1인분(450g)", 330, 24, "국·찌개·반찬"],
+    ["설렁탕", "1인분(500g)", 350, 28, "국·찌개·반찬"],
+    ["곰탕", "1인분(500g)", 320, 26, "국·찌개·반찬"],
+    ["갈비탕", "1인분(600g)", 450, 32, "국·찌개·반찬"],
+    ["삼계탕", "1인분(800g)", 600, 48, "국·찌개·반찬"],
+    ["순대국", "1인분(500g)", 480, 26, "국·찌개·반찬"],
+    ["뼈해장국", "1인분(600g)", 520, 34, "국·찌개·반찬"],
+    ["감자탕", "1인분(600g)", 560, 32, "국·찌개·반찬"],
+    ["배추김치", "1접시(50g)", 15, 1, "국·찌개·반찬"],
+    ["깍두기", "1접시(50g)", 15, 0.5, "국·찌개·반찬"],
+    ["계란말이", "1접시(100g)", 150, 11, "국·찌개·반찬"],
+    ["계란후라이", "1개(50g)", 95, 6.5, "국·찌개·반찬"],
+    ["계란찜", "1그릇(150g)", 160, 12, "국·찌개·반찬"],
+    ["두부부침", "1접시(100g)", 120, 9, "국·찌개·반찬"],
+    ["두부조림", "1접시(100g)", 110, 9, "국·찌개·반찬"],
+    ["시금치나물", "1접시(70g)", 45, 3, "국·찌개·반찬"],
+    ["콩나물무침", "1접시(70g)", 40, 3.5, "국·찌개·반찬"],
+    ["멸치볶음", "1접시(30g)", 90, 9, "국·찌개·반찬"],
+    ["어묵볶음", "1접시(80g)", 130, 7, "국·찌개·반찬"],
+    ["제육볶음", "1인분(200g)", 420, 26, "국·찌개·반찬"],
+    ["돼지불고기", "1인분(200g)", 400, 25, "국·찌개·반찬"],
+    ["불고기", "1인분(200g)", 380, 26, "국·찌개·반찬"],
+    ["잡채", "1접시(150g)", 250, 6, "국·찌개·반찬"],
+    ["갈비찜", "1인분(250g)", 480, 32, "국·찌개·반찬"],
+    ["닭볶음탕", "1인분(350g)", 520, 36, "국·찌개·반찬"],
+    ["찜닭", "1인분(400g)", 560, 38, "국·찌개·반찬"],
+    ["닭갈비", "1인분(250g)", 430, 30, "국·찌개·반찬"],
+    ["고등어구이", "1토막(100g)", 250, 24, "국·찌개·반찬"],
+    ["삼치구이", "1토막(100g)", 200, 22, "국·찌개·반찬"],
+    ["연어구이", "1토막(100g)", 210, 22, "국·찌개·반찬"],
+    ["조기구이", "1마리(80g)", 120, 16, "국·찌개·반찬"],
+    ["김", "1봉(5g)", 25, 2, "국·찌개·반찬"],
+    ["장조림", "1접시(50g)", 100, 12, "국·찌개·반찬"],
+    ["진미채", "1접시(30g)", 90, 8, "국·찌개·반찬"],
+    ["감자조림", "1접시(80g)", 110, 2, "국·찌개·반찬"],
+    ["어묵조림", "1접시(80g)", 120, 8, "국·찌개·반찬"],
+    ["오이무침", "1접시(70g)", 35, 1.5, "국·찌개·반찬"],
+    ["콩자반", "1접시(30g)", 90, 6, "국·찌개·반찬"],
+    ["오징어볶음", "1인분(200g)", 300, 24, "국·찌개·반찬"],
+    ["낙지볶음", "1인분(200g)", 310, 26, "국·찌개·반찬"],
+    ["김치전", "1장(100g)", 180, 5, "국·찌개·반찬"],
+    ["감자전", "1장(100g)", 200, 3, "국·찌개·반찬"],
+
+    // 면·분식
+    ["신라면", "1봉지(120g)", 500, 10, "면·분식"],
+    ["진라면", "1봉지(120g)", 500, 10, "면·분식"],
+    ["불닭볶음면", "1봉지(140g)", 530, 11, "면·분식"],
+    ["짜파게티", "1봉지(140g)", 610, 11, "면·분식"],
+    ["너구리", "1봉지(120g)", 500, 10, "면·분식"],
+    ["비빔면", "1봉지(130g)", 480, 9, "면·분식"],
+    ["컵누들", "1개(54g)", 210, 8, "면·분식"],
+    ["잔치국수", "1그릇(500g)", 420, 14, "면·분식"],
+    ["칼국수", "1그릇(600g)", 500, 18, "면·분식"],
+    ["수제비", "1그릇(600g)", 450, 14, "면·분식"],
+    ["냉면", "1그릇(600g)", 480, 16, "면·분식"],
+    ["비빔냉면", "1그릇(500g)", 520, 15, "면·분식"],
+    ["쫄면", "1그릇(500g)", 540, 14, "면·분식"],
+    ["우동", "1그릇(600g)", 420, 13, "면·분식"],
+    ["쌀국수", "1그릇(600g)", 450, 20, "면·분식"],
+    ["스파게티", "1인분(350g)", 560, 18, "면·분식"],
+    ["토마토파스타", "1인분(350g)", 520, 17, "면·분식"],
+    ["크림파스타", "1인분(350g)", 720, 20, "면·분식"],
+    ["까르보나라", "1인분(350g)", 780, 22, "면·분식"],
+    ["라볶이", "1인분(400g)", 520, 12, "면·분식"],
+    ["떡볶이", "1인분(300g)", 480, 8, "면·분식"],
+    ["순대", "1인분(200g)", 350, 14, "면·분식"],
+    ["튀김", "3개(150g)", 400, 10, "면·분식"],
+    ["어묵꼬치", "1개(60g)", 90, 6, "면·분식"],
+    ["김밥", "1줄(250g)", 480, 14, "면·분식"],
+    ["참치김밥", "1줄(280g)", 560, 18, "면·분식"],
+    ["치즈김밥", "1줄(270g)", 530, 15, "면·분식"],
+    ["돈까스김밥", "1줄(300g)", 620, 20, "면·분식"],
+    ["떡국", "1그릇(450g)", 380, 12, "면·분식"],
+    ["만두국", "1그릇(450g)", 400, 18, "면·분식"],
+    ["고기만두", "4개(120g)", 280, 12, "면·분식"],
+    ["김치만두", "4개(120g)", 260, 10, "면·분식"],
+    ["군만두", "4개(120g)", 340, 11, "면·분식"],
+    ["물만두", "5개(100g)", 210, 9, "면·분식"],
+
+    // 고기·배달·양식
+    ["삼겹살", "1인분(200g)", 660, 34, "고기·배달·양식"],
+    ["목살", "1인분(200g)", 460, 38, "고기·배달·양식"],
+    ["소불고기", "1인분(200g)", 360, 28, "고기·배달·양식"],
+    ["스테이크", "1인분(200g)", 450, 44, "고기·배달·양식"],
+    ["등심돈까스", "1인분(300g)", 700, 30, "고기·배달·양식"],
+    ["치즈돈까스", "1인분(300g)", 780, 32, "고기·배달·양식"],
+    ["생선까스", "1인분(200g)", 480, 20, "고기·배달·양식"],
+    ["후라이드치킨", "1인분(3조각)", 720, 45, "고기·배달·양식"],
+    ["양념치킨", "1인분(3조각)", 780, 42, "고기·배달·양식"],
+    ["간장치킨", "1인분(3조각)", 750, 45, "고기·배달·양식"],
+    ["치킨윙", "3개(120g)", 300, 24, "고기·배달·양식"],
+    ["치킨다리", "1개(120g)", 280, 24, "고기·배달·양식"],
+    ["족발", "1인분(200g)", 460, 42, "고기·배달·양식"],
+    ["보쌈", "1인분(200g)", 420, 38, "고기·배달·양식"],
+    ["페퍼로니피자", "1조각(120g)", 320, 14, "고기·배달·양식"],
+    ["콤비네이션피자", "1조각(120g)", 300, 13, "고기·배달·양식"],
+    ["치즈피자", "1조각(110g)", 280, 13, "고기·배달·양식"],
+    ["불고기버거", "1개", 420, 20, "고기·배달·양식"],
+    ["치즈버거", "1개", 400, 20, "고기·배달·양식"],
+    ["빅맥", "1개", 580, 25, "고기·배달·양식"],
+    ["상하이버거", "1개", 520, 24, "고기·배달·양식"],
+    ["감자튀김", "1중간(100g)", 320, 4, "고기·배달·양식"],
+    ["치즈스틱", "2개(60g)", 190, 5, "고기·배달·양식"],
+    ["탕수육", "1인분(250g)", 600, 24, "고기·배달·양식"],
+    ["짜장면", "1그릇(600g)", 650, 18, "고기·배달·양식"],
+    ["짬뽕", "1그릇(700g)", 560, 26, "고기·배달·양식"],
+    ["볶음짬뽕", "1그릇(650g)", 680, 28, "고기·배달·양식"],
+    ["마라탕", "1인분(500g)", 520, 22, "고기·배달·양식"],
+    ["샤브샤브", "1인분(500g)", 420, 36, "고기·배달·양식"],
+    ["샐러드볼", "1볼(300g)", 280, 15, "고기·배달·양식"],
+
+    // 편의점·간편식
+    ["삼각김밥", "1개(110g)", 185, 4, "편의점·간편식"],
+    ["참치마요 삼각김밥", "1개(110g)", 210, 5, "편의점·간편식"],
+    ["전주비빔 삼각김밥", "1개(115g)", 200, 4.5, "편의점·간편식"],
+    ["불고기 삼각김밥", "1개(110g)", 190, 4.5, "편의점·간편식"],
+    ["제육 삼각김밥", "1개(115g)", 215, 5.5, "편의점·간편식"],
+    ["편의점 도시락", "1개(400g)", 620, 24, "편의점·간편식"],
+    ["햄치즈 샌드위치", "1개(140g)", 320, 14, "편의점·간편식"],
+    ["에그마요 샌드위치", "1개(150g)", 380, 14, "편의점·간편식"],
+    ["닭가슴살 샐러드", "1팩(200g)", 220, 28, "편의점·간편식"],
+    ["감동란", "1개(50g)", 75, 6.5, "편의점·간편식"],
+    ["반숙란", "1개(50g)", 70, 6.3, "편의점·간편식"],
+    ["핫바", "1개(80g)", 190, 8, "편의점·간편식"],
+    ["소시지", "1개(60g)", 150, 6, "편의점·간편식"],
+    ["컵라면(작은컵)", "1개(65g)", 290, 6, "편의점·간편식"],
+    ["컵라면(큰컵)", "1개(110g)", 480, 9, "편의점·간편식"],
+    ["유부초밥", "1팩(180g)", 360, 9, "편의점·간편식"],
+
+    // 단백질·유제품
+    ["삶은 계란", "1개(50g)", 75, 6.3, "단백질·유제품"],
+    ["구운 계란", "1개(50g)", 75, 6.5, "단백질·유제품"],
+    ["계란 흰자", "1개(35g)", 20, 4, "단백질·유제품"],
+    ["닭가슴살", "100g", 110, 23, "단백질·유제품"],
+    ["닭가슴살 소시지", "1개(60g)", 70, 10, "단백질·유제품"],
+    ["닭안심", "100g", 120, 24, "단백질·유제품"],
+    ["두부", "100g", 85, 8.5, "단백질·유제품"],
+    ["연두부", "1팩(150g)", 80, 8, "단백질·유제품"],
+    ["순두부", "1인분(200g)", 80, 8, "단백질·유제품"],
+    ["그릭요거트", "1컵(100g)", 90, 9, "단백질·유제품"],
+    ["하이그릭요거트", "80g", 60, 5.6, "단백질·유제품"],
+    ["플레인요거트", "1컵(100g)", 80, 4, "단백질·유제품"],
+    ["우유", "1잔(200ml)", 130, 6.5, "단백질·유제품"],
+    ["저지방우유", "1잔(200ml)", 90, 6.5, "단백질·유제품"],
+    ["두유", "1팩(190ml)", 120, 6, "단백질·유제품"],
+    ["슬라이스 치즈", "1장(20g)", 60, 3.5, "단백질·유제품"],
+    ["모짜렐라 치즈", "1인분(30g)", 80, 6.5, "단백질·유제품"],
+    ["스트링 치즈", "1개(20g)", 60, 5, "단백질·유제품"],
+    ["단백질 쉐이크", "1회(30g)", 150, 20, "단백질·유제품"],
+    ["프로틴바", "1개(50g)", 190, 15, "단백질·유제품"],
+    ["훈제오리", "1인분(100g)", 250, 18, "단백질·유제품"],
+    ["새우", "10마리(100g)", 95, 20, "단백질·유제품"],
+    ["오징어", "1마리(150g)", 130, 27, "단백질·유제품"],
+    ["참치캔(기름뺀것)", "1캔(100g)", 110, 24, "단백질·유제품"],
+    ["참치캔(일반)", "1캔(100g)", 170, 22, "단백질·유제품"],
+    ["연어(생)", "100g", 200, 20, "단백질·유제품"],
+
+    // 카페·음료
+    ["아메리카노", "1잔(355ml)", 10, 0.3, "카페·음료"],
+    ["카페라떼", "1잔(355ml)", 180, 9, "카페·음료"],
+    ["바닐라라떼", "1잔(355ml)", 250, 7, "카페·음료"],
+    ["카페모카", "1잔(355ml)", 260, 8, "카페·음료"],
+    ["카푸치노", "1잔(355ml)", 130, 7, "카페·음료"],
+    ["콜드브루", "1잔(355ml)", 10, 0.3, "카페·음료"],
+    ["아샷추", "1잔(355ml)", 120, 0.5, "카페·음료"],
+    ["복숭아아이스티", "1잔(355ml)", 110, 0.2, "카페·음료"],
+    ["얼그레이 티", "1잔(355ml)", 2, 0, "카페·음료"],
+    ["녹차", "1잔(355ml)", 2, 0, "카페·음료"],
+    ["캐모마일", "1잔(355ml)", 2, 0, "카페·음료"],
+    ["밀크티", "1잔(355ml)", 250, 5, "카페·음료"],
+    ["딸기라떼", "1잔(355ml)", 280, 8, "카페·음료"],
+    ["초코라떼", "1잔(355ml)", 260, 8, "카페·음료"],
+    ["레몬에이드", "1잔(355ml)", 150, 0.3, "카페·음료"],
+    ["자몽에이드", "1잔(355ml)", 160, 0.5, "카페·음료"],
+    ["콜라", "1캔(355ml)", 150, 0, "카페·음료"],
+    ["제로콜라", "1캔(355ml)", 0, 0, "카페·음료"],
+    ["사이다", "1캔(355ml)", 150, 0, "카페·음료"],
+    ["제로사이다", "1캔(355ml)", 0, 0, "카페·음료"],
+    ["오렌지주스", "1잔(200ml)", 90, 1.5, "카페·음료"],
+    ["토레타 제로", "500ml", 0, 0, "카페·음료"],
+    ["포카리스웨트 이온워터", "500ml", 0, 0, "카페·음료"],
+    ["링티 제로", "1포(4g)", 10, 0, "카페·음료"],
+    ["파워에이드 제로", "600ml", 0, 0, "카페·음료"],
+    ["바나나우유", "1팩(240ml)", 210, 7, "카페·음료"],
+
+    // 빵·과자·디저트
+    ["식빵", "1장(30g)", 90, 3, "빵·과자·디저트"],
+    ["통밀식빵", "1장(35g)", 85, 4, "빵·과자·디저트"],
+    ["크루아상", "1개(50g)", 220, 4, "빵·과자·디저트"],
+    ["베이글", "1개(100g)", 270, 10, "빵·과자·디저트"],
+    ["모닝빵", "1개(35g)", 110, 3, "빵·과자·디저트"],
+    ["단팥빵", "1개(80g)", 230, 6, "빵·과자·디저트"],
+    ["소보로빵", "1개(75g)", 300, 6, "빵·과자·디저트"],
+    ["크림빵", "1개(90g)", 320, 6, "빵·과자·디저트"],
+    ["피자빵", "1개(90g)", 290, 9, "빵·과자·디저트"],
+    ["마늘바게트", "1조각(50g)", 190, 4, "빵·과자·디저트"],
+    ["케이크", "1조각(100g)", 350, 5, "빵·과자·디저트"],
+    ["치즈케이크", "1조각(100g)", 400, 7, "빵·과자·디저트"],
+    ["마카롱", "1개(20g)", 90, 1.5, "빵·과자·디저트"],
+    ["쿠키", "1개(20g)", 100, 1.5, "빵·과자·디저트"],
+    ["도넛", "1개(60g)", 250, 4, "빵·과자·디저트"],
+    ["붕어빵", "1개(60g)", 150, 3, "빵·과자·디저트"],
+    ["호떡", "1개(80g)", 230, 4, "빵·과자·디저트"],
+    ["초콜릿", "1조각(10g)", 55, 0.8, "빵·과자·디저트"],
+    ["감자칩", "1봉지(60g)", 320, 4, "빵·과자·디저트"],
+    ["새우깡", "1봉지(90g)", 450, 5, "빵·과자·디저트"],
+    ["초코파이", "1개(39g)", 170, 2, "빵·과자·디저트"],
+    ["홈런볼", "1봉지(45g)", 250, 3, "빵·과자·디저트"],
+    ["빼빼로", "1갑(40g)", 200, 3, "빵·과자·디저트"],
+    ["과자(반봉지)", "30g", 160, 2, "빵·과자·디저트"],
+    ["과자(1봉지)", "60g", 320, 4, "빵·과자·디저트"],
+    ["아이스크림", "1개(80ml)", 150, 2.5, "빵·과자·디저트"],
+    ["젤리", "1봉지(50g)", 160, 2, "빵·과자·디저트"],
+    ["떡", "1개(50g)", 120, 2, "빵·과자·디저트"],
+    ["찹쌀떡", "1개(60g)", 150, 3, "빵·과자·디저트"],
+    ["인절미", "1개(40g)", 90, 3, "빵·과자·디저트"],
+    ["송편", "1개(30g)", 70, 1.5, "빵·과자·디저트"],
+    ["와플", "1개(80g)", 300, 5, "빵·과자·디저트"],
+    ["머핀", "1개(70g)", 280, 4, "빵·과자·디저트"],
+
+    // 과일·채소·견과
+    ["사과", "1개(200g)", 100, 0.5, "과일·채소·견과"],
+    ["바나나", "1개(120g)", 105, 1.3, "과일·채소·견과"],
+    ["귤", "1개(80g)", 35, 0.5, "과일·채소·견과"],
+    ["오렌지", "1개(200g)", 90, 1.5, "과일·채소·견과"],
+    ["딸기", "10개(200g)", 65, 1.4, "과일·채소·견과"],
+    ["포도", "1송이(150g)", 100, 1, "과일·채소·견과"],
+    ["방울토마토", "10개(150g)", 30, 1.5, "과일·채소·견과"],
+    ["토마토", "1개(200g)", 35, 1.8, "과일·채소·견과"],
+    ["배", "1개(250g)", 110, 1, "과일·채소·견과"],
+    ["키위", "1개(100g)", 55, 1.1, "과일·채소·견과"],
+    ["수박", "1조각(200g)", 60, 1.2, "과일·채소·견과"],
+    ["참외", "1개(200g)", 65, 1.8, "과일·채소·견과"],
+    ["복숭아", "1개(200g)", 80, 1.5, "과일·채소·견과"],
+    ["블루베리", "1/2컵(70g)", 40, 0.5, "과일·채소·견과"],
+    ["아보카도", "반 개(100g)", 160, 2, "과일·채소·견과"],
+    ["망고", "1/2개(100g)", 60, 0.8, "과일·채소·견과"],
+    ["당근", "1개(100g)", 35, 0.8, "과일·채소·견과"],
+    ["오이", "1개(100g)", 15, 0.7, "과일·채소·견과"],
+    ["파프리카", "1개(150g)", 40, 1.5, "과일·채소·견과"],
+    ["브로콜리", "1/2개(150g)", 50, 4, "과일·채소·견과"],
+    ["양배추", "2잎(100g)", 25, 1.3, "과일·채소·견과"],
+    ["양상추", "5잎(100g)", 15, 1.3, "과일·채소·견과"],
+    ["상추", "10잎(50g)", 10, 0.8, "과일·채소·견과"],
+    ["깻잎", "10장(20g)", 10, 1, "과일·채소·견과"],
+    ["시금치", "1줌(100g)", 23, 2.9, "과일·채소·견과"],
+    ["단호박", "100g", 70, 1.5, "과일·채소·견과"],
+    ["무", "100g", 20, 0.6, "과일·채소·견과"],
+    ["버섯", "1개(50g)", 15, 1.5, "과일·채소·견과"],
+    ["팽이버섯", "1봉(100g)", 30, 2.5, "과일·채소·견과"],
+    ["고구마말랭이", "1봉(40g)", 120, 1.5, "과일·채소·견과"],
+    ["아몬드", "10알(12g)", 70, 2.5, "과일·채소·견과"],
+    ["호두", "3토막(15g)", 100, 2.3, "과일·채소·견과"],
+    ["땅콩", "1줌(20g)", 115, 5, "과일·채소·견과"],
   ];
 
   const MEALS = [
@@ -1661,38 +1983,148 @@
     $("proteinTrack").setAttribute("aria-valuenow", String(Math.round(finalP)));
 
     if (list.length === 0) {
-      $("foodHint").textContent = "먹은 음식을 누르면 칼로리·단백질이 자동으로 더해져요. 과일·채소 양은 실제와 다를 수 있어요.";
+      $("foodHint").textContent = "위 검색창에서 음식을 찾아 누르면 칼로리·단백질이 자동으로 더해져요. 과일·채소 양은 실제와 다를 수 있어요.";
     } else if (finalP >= PROTEIN_TARGET) {
       $("foodHint").textContent = "단백질 목표 60g 달성! 🎉 (추정치 · 실제 양에 따라 달라요)";
     } else {
       $("foodHint").textContent = `단백질 ${fmt1(PROTEIN_TARGET - finalP)}g 더 먹으면 하루 목표! (추정치)`;
     }
   }
-  function buildFoodGrid() {
-    const grid = $("foodGrid");
-    grid.innerHTML = "";
-    FOOD_PRESETS.forEach((f) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "food-chip";
-      btn.dataset.foodId = f.id;
-      const nm = document.createElement("span");
-      nm.className = "fc-name";
-      nm.textContent = f.name;
-      const meta = document.createElement("span");
-      meta.className = "fc-meta";
-      meta.textContent = `${f.kcal}kcal · ${fmt1(f.p)}g`;
-      btn.appendChild(nm);
-      btn.appendChild(meta);
-      btn.addEventListener("click", () => {
-        const m = currentMult;
-        const kcal = Math.round(f.kcal * m);
-        const p = Math.round(f.p * m * 10) / 10;
-        const label = m === 1 ? f.name : `${f.name} ×${m}`;
-        if (addFoodItem(label, kcal, p, m, activeMeal)) toast("foodToast", `${mealLabel(activeMeal)} · ${label} +${kcal}kcal`);
-      });
-      grid.appendChild(btn);
+  /* ---------- Food search (FOOD_DB · 초성 검색) ---------- */
+  const CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  function foodNorm(s) {
+    return String(s || "").toLowerCase().replace(/[\s()·・\-_\/]+/g, "");
+  }
+  function toChoseong(s) {
+    let out = "";
+    for (const ch of String(s || "")) {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) out += CHOSEONG[Math.floor((code - 0xAC00) / 588)];
+      else if (/[()·・\-_\/\s]/.test(ch)) continue;
+      else out += ch.toLowerCase();
+    }
+    return out;
+  }
+  const FOOD_ITEMS = FOOD_DB.map((row, idx) => ({
+    idx: idx, name: row[0], unit: row[1], kcal: row[2], p: row[3], cat: row[4],
+    norm: foodNorm(row[0]), cho: toChoseong(row[0])
+  }));
+  const SEARCH_LIMIT = 12;
+  function searchFoods(rawQuery) {
+    const q = foodNorm(rawQuery);
+    if (!q) return [];
+    const hits = [];
+    FOOD_ITEMS.forEach((f) => {
+      let score = -1;
+      const nAt = f.norm.indexOf(q);
+      if (nAt === 0) score = 0;
+      else if (nAt > 0) score = 1;
+      else {
+        const cAt = f.cho.indexOf(q);
+        if (cAt === 0) score = 2;
+        else if (cAt > 0) score = 3;
+      }
+      if (score >= 0) hits.push({ f: f, score: score });
     });
+    hits.sort((a, b) => a.score - b.score || a.f.idx - b.f.idx);
+    return hits.map((h) => h.f);
+  }
+  function addFoodFromDb(f) {
+    const m = currentMult;
+    const kcal = Math.round(f.kcal * m);
+    const p = Math.round(f.p * m * 10) / 10;
+    const base = `${f.name} ${f.unit}`;
+    const label = m === 1 ? base : `${base} ×${m}`;
+    if (addFoodItem(label, kcal, p, m, activeMeal)) {
+      toast("foodToast", kcal > 0
+        ? `${mealLabel(activeMeal)} · ${label} +${kcal}kcal`
+        : `${mealLabel(activeMeal)} · ${label} 추가됨`);
+    }
+  }
+  let lastSearchHits = [];
+  function renderFoodSearch() {
+    const input = $("foodSearchInput");
+    const results = $("foodSearchResults");
+    const more = $("foodSearchMore");
+    const clear = $("foodSearchClear");
+    const hint = $("foodSearchHint");
+    if (!input) return;
+    const raw = input.value;
+    const q = raw.trim();
+    clear.hidden = q === "";
+    results.innerHTML = "";
+    more.hidden = true;
+    if (!q) {
+      hint.textContent = `예: 김치찌개, 삼각김밥, ㄷㄱ(초성) 검색 · ${FOOD_DB.length}종 내장`;
+      hint.hidden = false;
+      lastSearchHits = [];
+      return;
+    }
+    hint.hidden = true;
+    const hits = searchFoods(raw);
+    lastSearchHits = hits;
+    if (hits.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "search-empty";
+      empty.textContent = `'${q}'에 맞는 음식이 없어요. 아래 직접 입력으로 추가할 수 있어요.`;
+      results.appendChild(empty);
+      return;
+    }
+    hits.slice(0, SEARCH_LIMIT).forEach((f) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "search-row";
+      row.dataset.foodName = f.name;
+      const info = document.createElement("span");
+      info.className = "sr-info";
+      const nm = document.createElement("span");
+      nm.className = "sr-name";
+      nm.textContent = f.name + " · ";
+      const unit = document.createElement("span");
+      unit.className = "sr-unit";
+      unit.textContent = f.unit;
+      nm.appendChild(unit);
+      const meta = document.createElement("span");
+      meta.className = "sr-meta";
+      meta.textContent = `추정 ${f.kcal.toLocaleString("ko-KR")}kcal · 단백질 ${fmt1(f.p)}g`;
+      info.appendChild(nm);
+      info.appendChild(meta);
+      const add = document.createElement("span");
+      add.className = "sr-add";
+      add.setAttribute("aria-hidden", "true");
+      add.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>`;
+      row.appendChild(info);
+      row.appendChild(add);
+      row.setAttribute("aria-label", `${f.name} ${f.unit} ${f.kcal}kcal 단백질 ${fmt1(f.p)}g 추가`);
+      row.addEventListener("click", () => addFoodFromDb(f));
+      results.appendChild(row);
+    });
+    if (hits.length > SEARCH_LIMIT) {
+      more.textContent = `외 ${hits.length - SEARCH_LIMIT}개 더 있어요 · 검색어를 더 입력해 보세요`;
+      more.hidden = false;
+    }
+  }
+  function initFoodSearch() {
+    const input = $("foodSearchInput");
+    if (!input) return;
+    input.addEventListener("input", renderFoodSearch);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const first = lastSearchHits[0];
+        if (first) addFoodFromDb(first);
+        else if (input.value.trim()) toast("foodToast", "검색 결과가 없어요");
+      } else if (e.key === "Escape" && input.value) {
+        input.value = "";
+        renderFoodSearch();
+      }
+    });
+    $("foodSearchClear").addEventListener("click", () => {
+      input.value = "";
+      renderFoodSearch();
+      try { input.focus(); } catch (_) {}
+    });
+    renderFoodSearch();
   }
   document.querySelectorAll("#foodMult .mult-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2113,7 +2545,7 @@
   applyMode();
   refreshDateUI();
   renderMealTabs();
-  buildFoodGrid();
+  initFoodSearch();
   renderHero();
   renderRoadmap();
   renderWater();

@@ -2,7 +2,7 @@
  * - 페이지 이동: 네트워크 우선, 실패하면 캐시(index.html)
  * - 정적 자산(아이콘·manifest 등): 캐시 우선
  */
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `diet-note-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
